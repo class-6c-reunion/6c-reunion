@@ -1419,12 +1419,12 @@
             <label class="field-label" for="input-passcode">
               <span>同學身份暗號驗證 <span aria-hidden="true" style="color: var(--accent-primary);">*</span></span>
             </label>
-            <p class="passcode-prompt">請輸入我們小學班主任的姓氏以確認同學身份</p>
+            <p class="passcode-prompt">請輸入我們小學班主任的姓氏以確認同學身份（中英文皆可）</p>
             <input
               type="text"
               id="input-passcode"
               class="text-input"
-              placeholder="輸入班主任姓氏或稱呼"
+              placeholder="請輸入班主任姓氏（鄺 / Kwong）"
               autocomplete="off"
               required
             />
@@ -1513,7 +1513,7 @@
                   type="text"
                   id="input-upgrade-passcode"
                   class="text-input"
-                  placeholder="請輸入班主任姓氏（例如：鄺）"
+                  placeholder="請輸入班主任姓氏（鄺 / Kwong）"
                   autocomplete="off"
                   required
                 />
@@ -1658,6 +1658,11 @@
     ];
 
     const ADMIN_PASSWORD = "6cadmin";
+
+    function isPasscodeValid(value) {
+      const p = (value || "").trim();
+      return p.includes("鄺") || p.toLowerCase().includes("kwong");
+    }
     let isAdminMode = false;
     try {
       LEGACY_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
@@ -2285,7 +2290,7 @@
       const targetName = selectTentativeName.value;
       if (!targetName) return;
       const pass = (inputUpgradePasscode.value || "").trim();
-      if (!pass.includes("鄺")) {
+      if (!isPasscodeValid(pass)) {
         inputUpgradePasscode.classList.add("is-invalid");
         errorUpgradePasscode.classList.add("is-visible");
         return;
@@ -2331,7 +2336,7 @@
         err = true;
       }
 
-      if (!pass.includes("鄺")) {
+      if (!isPasscodeValid(pass)) {
         inputPasscode.classList.add("is-invalid");
         errorPasscodeEl.classList.add("is-visible");
         err = true;
