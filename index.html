@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>6C班同學聚會 ｜ 線上邀請函與出席登記</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta property="og:title" content="6C班同學聚會｜實時報名登記" />
+  <meta property="og:description" content="1月30日約定你荃灣見！點擊查看最新出席名單並一鍵登記。" />
+  <meta property="og:type" content="website" />
   <style>
     :root {
       --bg-paper: hsl(36, 45%, 97%);
@@ -168,6 +172,128 @@
 
     .sync-dot.is-cloud {
       background: hsl(145, 60%, 42%);
+    }
+
+    .success-card {
+      margin-top: 14px;
+      background: var(--status-confirmed-bg);
+      border: 1px solid var(--status-confirmed-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .success-card[hidden] {
+      display: none;
+    }
+
+    .success-card-title {
+      font-weight: 700;
+      color: var(--status-confirmed);
+      font-size: 1rem;
+    }
+
+    .success-card-text {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .calendar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--status-confirmed-border);
+      background: var(--bg-paper);
+      color: var(--status-confirmed);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -14px;
+      width: 8px;
+      height: 13px;
+      border-radius: 2px;
+      animation-name: confetti-fall;
+      animation-timing-function: ease-in;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes confetti-fall {
+      to {
+        transform: translateY(106vh) rotate(680deg);
+        opacity: 0.85;
+      }
+    }
+
+    .share-row {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--ink-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%) translateY(16px);
+      background: hsl(22, 28%, 18%);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 1000;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .count-pop {
+      display: inline-block;
+      animation: count-pop 0.35s ease;
+    }
+
+    @keyframes count-pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.3); }
+      100% { transform: scale(1); }
     }
 
     .hero-card {
@@ -1348,6 +1474,11 @@
             <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
             <span id="form-feedback-text"></span>
           </div>
+          <div class="success-card" id="success-card" hidden>
+            <div class="success-card-title">🎉 登記成功，到時見！</div>
+            <div class="success-card-text" id="success-card-text"></div>
+            <button type="button" class="calendar-btn" id="btn-add-calendar">📅 加入手機日曆</button>
+          </div>
         </form>
 
         <!-- 待定同學自助轉為確定出席功能 -->
@@ -1445,11 +1576,17 @@
       </section>
     </main>
 
+    <div class="share-row">
+      <button type="button" class="share-btn" id="btn-copy-link">🔗 複製報名連結轉發同學</button>
+    </div>
+
     <footer class="page-footer">
       <div><span id="footer-admin-trigger" class="footer-secret-trigger">6C班同學聚會</span> ・ 約定你荃灣見</div>
       <div class="mode-footnote">目前為本機預覽模式（部署時填入 FIREBASE_CONFIG 後即可啟用全班即時雲端同步）</div>
     </footer>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">已複製連結！</div>
 
   <div class="modal-backdrop" id="admin-login-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
     <div class="modal-dialog">
@@ -1631,6 +1768,94 @@
     const btnSubmitText = document.getElementById("btn-submit-text");
     const formFeedbackEl = document.getElementById("form-feedback");
     const formFeedbackText = document.getElementById("form-feedback-text");
+    const successCardEl = document.getElementById("success-card");
+    const successCardTextEl = document.getElementById("success-card-text");
+    const toastEl = document.getElementById("toast");
+    let toastTimerId = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-visible");
+      if (toastTimerId) clearTimeout(toastTimerId);
+      toastTimerId = setTimeout(() => toastEl.classList.remove("is-visible"), 2000);
+    }
+
+    function launchConfetti() {
+      const layer = document.createElement("div");
+      layer.className = "confetti-layer";
+      const colors = ["#C96F4A", "#D9A441", "#7FA36B", "#7C9CBF", "#C48B9F"];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = Math.random() * 0.25 + "s";
+        piece.style.animationDuration = 1.1 + Math.random() * 0.5 + "s";
+        layer.appendChild(piece);
+      }
+      document.body.appendChild(layer);
+      setTimeout(() => layer.remove(), 2000);
+    }
+
+    function showSuccessCard(name) {
+      successCardTextEl.textContent = `「${name}」已登記為確定出席，1 月 30 日 18:30 荃灣見！`;
+      successCardEl.hidden = false;
+    }
+
+    function hideSuccessCard() {
+      successCardEl.hidden = true;
+    }
+
+    document.getElementById("btn-add-calendar").addEventListener("click", () => {
+      const esc = (s) =>
+        String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+      const dtstamp =
+        new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Class 6C Reunion//RSVP//ZH-HK",
+        "BEGIN:VEVENT",
+        "UID:" + Date.now() + "@class-6c-reunion",
+        "DTSTAMP:" + dtstamp,
+        "DTSTART:20270130T103000Z",
+        "DTEND:20270130T130000Z",
+        "SUMMARY:" + esc("6C班同學聚會"),
+        "LOCATION:" + esc("荃灣眾安街55號大鴻輝（荃灣）中心10樓 牛大爺清湯腩潮汕火鍋放題"),
+        "DESCRIPTION:" + esc("18:30 集合｜19:00 入座。報名名單：" + window.location.href),
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "6c-reunion-2027.ics";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+
+    document.getElementById("btn-copy-link").addEventListener("click", async () => {
+      const link = window.location.href;
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("已複製連結！");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = link;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("已複製連結！");
+        } catch (e2) {
+          showToast("複製失敗，請長按網址列複製");
+        }
+        ta.remove();
+      }
+    });
 
     const btnToggleUpgradePanel = document.getElementById("btn-toggle-upgrade-panel");
     const tentativeUpgradePanel = document.getElementById("tentative-upgrade-panel");
@@ -1731,6 +1956,20 @@
       }
     }
 
+    const AVATAR_PALETTES = [
+      { bg: "#D9C6B2", fg: "#6B4F3A" },
+      { bg: "#BCC9B4", fg: "#44573D" },
+      { bg: "#AFC3D4", fg: "#3C5468" },
+      { bg: "#D6B8B8", fg: "#7A4848" },
+      { bg: "#C9BEDC", fg: "#584A73" }
+    ];
+
+    function avatarPalette(name) {
+      let h = 0;
+      for (const ch of name) h = (h * 31 + (ch.codePointAt(0) || 0)) % 997;
+      return AVATAR_PALETTES[h % AVATAR_PALETTES.length];
+    }
+
     function createNameChip(person) {
       const { name, status } = person;
       const li = document.createElement("li");
@@ -1738,6 +1977,9 @@
       const avatar = document.createElement("span");
       avatar.className = "chip-avatar";
       avatar.textContent = Array.from(name)[0] || "友";
+      const pal = avatarPalette(name);
+      avatar.style.background = pal.bg;
+      avatar.style.color = pal.fg;
       const textSpan = document.createElement("span");
       textSpan.textContent = name;
       li.appendChild(avatar);
@@ -1775,6 +2017,14 @@
       return li;
     }
 
+    let prevCounts = null;
+
+    function animateCount(el) {
+      el.classList.remove("count-pop");
+      void el.offsetWidth;
+      el.classList.add("count-pop");
+    }
+
     function renderRoster() {
       const confirmed = attendees.filter((p) => p.status === "confirmed");
       const tentative = attendees.filter((p) => p.status === "tentative");
@@ -1782,6 +2032,15 @@
       countTentativeTop.textContent = String(tentative.length);
       countConfirmedBoard.textContent = String(confirmed.length);
       countTentativeBoard.textContent = String(tentative.length);
+      if (
+        prevCounts &&
+        (prevCounts.confirmed !== confirmed.length || prevCounts.tentative !== tentative.length)
+      ) {
+        [countConfirmedTop, countTentativeTop, countConfirmedBoard, countTentativeBoard].forEach(
+          animateCount
+        );
+      }
+      prevCounts = { confirmed: confirmed.length, tentative: tentative.length };
 
       syncTentativeDropdown(tentative);
 
@@ -2045,6 +2304,7 @@
     document.getElementById("rsvp-form").addEventListener("submit", (e) => {
       e.preventDefault();
       hideFormMessage();
+      hideSuccessCard();
 
       const rateState = getRateLimitState();
       if (rateState.count >= MAX_DEVICE_SUBMISSIONS) {
@@ -2098,6 +2358,10 @@
         recordDeviceSubmission();
         const updText = selectedStatus === "confirmed" ? "確定出席" : "待定（未肯定）";
         showFormMessage("success", `已為「${name}」更新出席狀態為：${updText}！`);
+        if (selectedStatus === "confirmed") {
+          launchConfetti();
+          showSuccessCard(name);
+        }
         inputName.value = "";
         inputPasscode.value = "";
         nameCharCounter.textContent = "0 / 15";
@@ -2111,6 +2375,10 @@
 
       const statusText = selectedStatus === "confirmed" ? "確定出席" : "待定（未肯定）";
       showFormMessage("success", `多謝「${name}」！已成功登記為：${statusText}！`);
+      if (selectedStatus === "confirmed") {
+        launchConfetti();
+        showSuccessCard(name);
+      }
       inputName.value = "";
       inputPasscode.value = "";
       nameCharCounter.textContent = "0 / 15";
