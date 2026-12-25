@@ -166,6 +166,10 @@
       background: hsl(34, 72%, 50%);
     }
 
+    .sync-dot.is-cloud {
+      background: hsl(145, 60%, 42%);
+    }
+
     .hero-card {
       position: relative;
       background: linear-gradient(165deg, hsl(38, 65%, 99%) 0%, hsl(33, 52%, 95%) 100%);
@@ -1112,8 +1116,8 @@
         </a>
       </div>
       <div class="sync-indicator">
-        <span class="sync-dot"></span>
-        <span>本機預覽模式</span>
+        <span class="sync-dot" id="sync-mode-dot"></span>
+        <span id="sync-mode-text">本機預覽模式</span>
       </div>
     </nav>
 
@@ -1953,6 +1957,10 @@
     function setCloudFootnote() {
       const el = document.querySelector(".mode-footnote");
       if (el) el.textContent = "雲端同步模式：全班即時共享同一份名單";
+      const topText = document.getElementById("sync-mode-text");
+      if (topText) topText.textContent = "雲端同步中";
+      const topDot = document.getElementById("sync-mode-dot");
+      if (topDot) topDot.classList.add("is-cloud");
     }
 
     function initCloud() {
