@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>6C班同學聚會 ｜ 線上邀請函與出席登記</title>
+  <style>
+    :root {
+      --bg-paper: hsl(36, 45%, 97%);
+      --bg-paper-subtle: hsl(35, 38%, 94%);
+      --surface-card: hsl(38, 60%, 99%);
+      --surface-warm: hsl(32, 50%, 95%);
+      --surface-highlight: hsl(24, 65%, 95%);
+
+      --ink-primary: hsl(22, 28%, 16%);
+      --ink-secondary: hsl(24, 18%, 36%);
+      --ink-muted: hsl(25, 13%, 52%);
+
+      --accent-primary: hsl(16, 68%, 46%);
+      --accent-primary-hover: hsl(16, 72%, 39%);
+      --accent-primary-soft: hsl(16, 70%, 94%);
+      --accent-primary-border: hsl(16, 52%, 82%);
+
+      --status-confirmed: hsl(154, 46%, 33%);
+      --status-confirmed-bg: hsl(152, 44%, 93%);
+      --status-confirmed-border: hsl(152, 35%, 78%);
+
+      --status-tentative: hsl(34, 78%, 36%);
+      --status-tentative-bg: hsl(38, 82%, 93%);
+      --status-tentative-border: hsl(36, 62%, 78%);
+
+      --danger-text: hsl(4, 66%, 43%);
+      --danger-bg: hsl(4, 76%, 96%);
+      --danger-border: hsl(4, 58%, 84%);
+
+      --border-soft: hsl(32, 28%, 87%);
+      --border-strong: hsl(28, 25%, 78%);
+
+      --shadow-card: 0 10px 30px -10px hsla(24, 38%, 22%, 0.08), 0 2px 8px -2px hsla(24, 38%, 22%, 0.04);
+
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(circle at 12% 8%, hsla(24, 75%, 88%, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, hsla(38, 72%, 87%, 0.5) 0%, transparent 48%),
+        radial-gradient(hsla(28, 28%, 72%, 0.18) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .page-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px 16px 56px;
+    }
+
+    @media (min-width: 640px) {
+      .page-shell {
+        padding: 28px 24px 72px;
+      }
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: hsla(38, 60%, 99%, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 4px 14px -6px hsla(24, 38%, 22%, 0.07);
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+    }
+
+    .stat-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+    }
+
+    .stat-badge--confirmed {
+      background: var(--status-confirmed-bg);
+      color: var(--status-confirmed);
+      border: 1px solid var(--status-confirmed-border);
+    }
+
+    .stat-badge--tentative {
+      background: var(--status-tentative-bg);
+      color: var(--status-tentative);
+      border: 1px solid var(--status-tentative-border);
+    }
+
+    .stat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .stat-badge--confirmed .stat-dot {
+      background-color: var(--status-confirmed);
+    }
+
+    .stat-badge--tentative .stat-dot {
+      background-color: var(--status-tentative);
+    }
+
+    .sync-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      margin-left: auto;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: hsl(34, 72%, 50%);
+    }
+
+    .hero-card {
+      position: relative;
+      background: linear-gradient(165deg, hsl(38, 65%, 99%) 0%, hsl(33, 52%, 95%) 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 28px 22px 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card {
+        padding: 36px 32px 30px;
+      }
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--accent-primary) 0px,
+        var(--accent-primary) 18px,
+        transparent 18px,
+        transparent 26px,
+        hsl(34, 74%, 54%) 26px,
+        hsl(34, 74%, 54%) 44px,
+        transparent 44px,
+        transparent 52px
+      );
+      opacity: 0.85;
+    }
+
+    .hero-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .hero-kicker {
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--accent-primary);
+      margin: 0 0 6px;
+    }
+
+    .hero-stamp {
+      flex-shrink: 0;
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--accent-primary-border);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      line-height: 1.1;
+      transform: rotate(4deg);
+      user-select: none;
+    }
+
+    .hero-stamp span:first-child {
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-stamp span:last-child {
+      font-size: 0.98rem;
+    }
+
+    h1.hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 6.5vw, 2.45rem);
+      font-weight: 900;
+      line-height: 1.22;
+      letter-spacing: 0.02em;
+      color: var(--ink-primary);
+      margin: 0 0 10px;
+    }
+
+    .hero-greeting {
+      margin: 0 0 18px;
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .hero-highlights {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 14px 15px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      margin-bottom: 18px;
+    }
+
+    .hero-highlight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .hero-highlight-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-highlight);
+      color: var(--accent-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .hero-highlight-label {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      display: block;
+      line-height: 1.25;
+    }
+
+    .hero-highlight-val {
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: block;
+      line-height: 1.4;
+    }
+
+    .countdown-box {
+      background: linear-gradient(135deg, hsl(22, 28%, 17%) 0%, hsl(19, 32%, 23%) 100%);
+      color: hsl(38, 60%, 97%);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px;
+      position: relative;
+    }
+
+    .countdown-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: hsl(35, 30%, 80%);
+      flex-wrap: wrap;
+    }
+
+    .countdown-tz {
+      font-size: 0.72rem;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: hsla(36, 45%, 97%, 0.12);
+      color: hsl(36, 65%, 88%);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .countdown-cell {
+      background: hsla(36, 45%, 97%, 0.08);
+      border: 1px solid hsla(36, 45%, 97%, 0.12);
+      border-radius: 11px;
+      padding: 10px 4px 8px;
+    }
+
+    .countdown-num {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 5vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: hsl(36, 85%, 95%);
+    }
+
+    .countdown-unit {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.74rem;
+      color: hsl(34, 28%, 76%);
+      letter-spacing: 0.05em;
+    }
+
+    .countdown-status-msg {
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: hsl(38, 88%, 82%);
+      padding: 8px 4px 2px;
+      display: none;
+    }
+
+    .hero-cta-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary-jump {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -4px hsla(16, 68%, 40%, 0.38);
+    }
+
+    .section-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 22px 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .section-card {
+        padding: 28px 28px;
+      }
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+
+    .section-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-row {
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .info-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    .info-subnote {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      min-height: 40px;
+    }
+
+    .action-btn--openrice {
+      background: hsl(39, 85%, 95%);
+      border-color: hsl(37, 65%, 76%);
+      color: hsl(28, 82%, 31%);
+    }
+
+    .action-btn--maps {
+      background: hsl(210, 60%, 96%);
+      border-color: hsl(210, 42%, 80%);
+      color: hsl(212, 68%, 33%);
+    }
+
+    .action-btn--tel {
+      background: hsl(152, 44%, 94%);
+      border-color: hsl(152, 35%, 78%);
+      color: hsl(154, 52%, 28%);
+    }
+
+    .fee-deadline-banner {
+      background: var(--surface-warm);
+      border: 1px solid var(--accent-primary-border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fee-line {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .deadline-line {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-intro {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin: -6px 0 18px;
+    }
+
+    .form-field {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 7px;
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 13px 14px;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      color: var(--ink-primary);
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .select-input {
+      background: #fff;
+      padding: 12px 14px;
+    }
+
+    .text-input:focus, .select-input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3.5px hsla(16, 68%, 46%, 0.15);
+    }
+
+    .text-input.is-invalid {
+      border-color: var(--danger-text);
+      background: var(--danger-bg);
+    }
+
+    .passcode-prompt {
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      margin: 0 0 8px;
+      line-height: 1.45;
+    }
+
+    .field-error {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .field-error.is-visible {
+      display: flex;
+    }
+
+    .status-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-option-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      text-align: center;
+      min-height: 76px;
+    }
+
+    .status-option-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .status-option-sub {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .status-option-btn[data-status="confirmed"].is-selected {
+      background: var(--status-confirmed-bg);
+      border-color: var(--status-confirmed);
+      box-shadow: 0 0 0 2px hsla(154, 46%, 33%, 0.16);
+    }
+
+    .status-option-btn[data-status="confirmed"].is-selected .status-option-title {
+      color: var(--status-confirmed);
+    }
+
+    .status-option-btn[data-status="tentative"].is-selected {
+      background: var(--status-tentative-bg);
+      border-color: var(--status-tentative);
+      box-shadow: 0 0 0 2px hsla(34, 78%, 36%, 0.16);
+    }
+
+    .status-option-btn[data-status="tentative"].is-selected .status-option-title {
+      color: var(--status-tentative);
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px -6px hsla(16, 68%, 40%, 0.45);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .form-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    .form-feedback.is-success {
+      display: flex;
+      background: var(--status-confirmed-bg);
+      border: 1px solid var(--status-confirmed-border);
+      color: var(--status-confirmed);
+    }
+
+    .form-feedback.is-error {
+      display: flex;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .tentative-upgrade-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-soft);
+    }
+
+    .btn-toggle-upgrade {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--status-tentative-border);
+      background: hsla(38, 82%, 95%, 0.65);
+      color: var(--status-tentative);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .upgrade-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 16px 15px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-warm);
+      border: 1px solid var(--border-soft);
+    }
+
+    .upgrade-panel.is-open {
+      display: block;
+    }
+
+    .upgrade-empty-msg {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    .btn-confirm-upgrade {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--status-confirmed);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .admin-mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: hsl(24, 70%, 95%);
+      border: 1px dashed var(--accent-primary);
+      color: var(--accent-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .admin-mode-banner.is-active {
+      display: flex;
+    }
+
+    .board-columns {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .board-columns {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .roster-group {
+      border-radius: var(--radius-lg);
+      padding: 16px 15px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .roster-group--confirmed {
+      background: linear-gradient(180deg, hsla(152, 44%, 95%, 0.7) 0%, hsla(38, 60%, 99%, 0.9) 100%);
+      border-color: var(--status-confirmed-border);
+    }
+
+    .roster-group--tentative {
+      background: linear-gradient(180deg, hsla(38, 82%, 95%, 0.75) 0%, hsla(38, 60%, 99%, 0.9) 100%);
+      border-color: var(--status-tentative-border);
+    }
+
+    .roster-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid hsla(25, 20%, 50%, 0.14);
+    }
+
+    .roster-group-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .roster-group--confirmed .roster-group-title {
+      color: var(--status-confirmed);
+    }
+
+    .roster-group--tentative .roster-group-title {
+      color: var(--status-tentative);
+    }
+
+    .roster-count-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .roster-group--confirmed .roster-count-pill {
+      background: var(--status-confirmed-bg);
+      color: var(--status-confirmed);
+    }
+
+    .roster-group--tentative .roster-count-pill {
+      background: var(--status-tentative-bg);
+      color: var(--status-tentative);
+    }
+
+    .name-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .name-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 2px 5px -2px hsla(24, 30%, 20%, 0.06);
+    }
+
+    .name-chip.has-admin-controls {
+      padding-right: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: 2px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent-primary-border);
+      background: var(--surface-warm);
+      color: var(--accent-primary);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .chip-delete-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .chip-delete-btn:hover {
+      background: hsl(4, 74%, 38%);
+      border-color: hsl(4, 74%, 38%);
+      color: #fff;
+    }
+
+    .chip-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .roster-group--confirmed .chip-avatar {
+      background: var(--status-confirmed-bg);
+      color: var(--status-confirmed);
+    }
+
+    .roster-group--tentative .chip-avatar {
+      background: var(--status-tentative-bg);
+      color: var(--status-tentative);
+    }
+
+    .empty-roster-note {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin: 4px 0 2px;
+    }
+
+    .page-footer {
+      text-align: center;
+      padding: 12px 8px 0;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+    }
+
+    .footer-secret-trigger {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: default;
+    }
+
+    .admin-exit-btn {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent-primary-border);
+      background: #fff;
+      color: var(--accent-primary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-footnote {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-paper-subtle);
+      border: 1px solid var(--border-soft);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: hsla(22, 28%, 12%, 0.48);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 22px 20px 18px;
+      box-shadow: 0 16px 38px -12px hsla(20, 42%, 18%, 0.16);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--ink-primary);
+    }
+
+    .modal-desc {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      margin: 0 0 18px;
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--ink-secondary);
+    }
+
+    .modal-btn--confirm {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #fff;
+    }
+
+    svg.icon {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="top-bar" aria-label="出席人數即時統計">
+      <div class="stat-badges">
+        <a href="#roster-section" class="stat-badge stat-badge--confirmed">
+          <span class="stat-dot"></span>
+          <span>確定出席：<strong id="count-confirmed-top">5</strong> 人</span>
+        </a>
+        <a href="#roster-section" class="stat-badge stat-badge--tentative">
+          <span class="stat-dot"></span>
+          <span>待定：<strong id="count-tentative-top">0</strong> 人</span>
+        </a>
+      </div>
+      <div class="sync-indicator">
+        <span class="sync-dot"></span>
+        <span>本機預覽模式</span>
+      </div>
+    </nav>
+
+    <header class="hero-card">
+      <div class="hero-header-row">
+        <div>
+          <p class="hero-kicker">CLASS 6C REUNION</p>
+          <h1 class="hero-title">6C班同學聚會</h1>
+        </div>
+        <div class="hero-stamp" aria-hidden="true">
+          <span>老友</span>
+          <span>重聚</span>
+        </div>
+      </div>
+
+      <p class="hero-greeting">
+        6C班同學仔好耐冇見啦！約咗班主任出黎Gathering，有時間嘅同學仔就黎聚下啦！
+      </p>
+
+      <div class="hero-highlights">
+        <div class="hero-highlight-item">
+          <span class="hero-highlight-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </span>
+          <div>
+            <span class="hero-highlight-label">聚會日期與時間</span>
+            <span class="hero-highlight-val">2027 年 1 月 30 日（星期六）｜ 18:30 集合 ｜ 19:00 入座</span>
+          </div>
+        </div>
+
+        <div class="hero-highlight-item">
+          <span class="hero-highlight-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
+          <div>
+            <span class="hero-highlight-label">聚會餐廳與地點</span>
+            <span class="hero-highlight-val">牛大爺清湯腩潮汕火鍋放題（荃灣眾安街 55 號大鴻輝（荃灣）中心 10 樓）</span>
+          </div>
+        </div>
+
+        <div class="hero-highlight-item">
+          <span class="hero-highlight-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </span>
+          <div>
+            <span class="hero-highlight-label">費用預算與截止登記</span>
+            <span class="hero-highlight-val">人均消費約 HK$370 ｜ 確認人數截數日：2027 年 1 月 15 日</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="countdown-box" aria-label="距離聚會集合時間倒數">
+        <div class="countdown-header">
+          <span>距離 1 月 30 日 18:30 集合仲有</span>
+          <span class="countdown-tz">香港時間 GMT+8</span>
+        </div>
+        <div class="countdown-grid" id="countdown-grid">
+          <div class="countdown-cell">
+            <span class="countdown-num" id="cd-days">--</span>
+            <span class="countdown-unit">日</span>
+          </div>
+          <div class="countdown-cell">
+            <span class="countdown-num" id="cd-hours">--</span>
+            <span class="countdown-unit">小時</span>
+          </div>
+          <div class="countdown-cell">
+            <span class="countdown-num" id="cd-mins">--</span>
+            <span class="countdown-unit">分鐘</span>
+          </div>
+          <div class="countdown-cell">
+            <span class="countdown-num" id="cd-secs">--</span>
+            <span class="countdown-unit">秒</span>
+          </div>
+        </div>
+        <div class="countdown-status-msg" id="countdown-status-msg">
+          聚會時間到啦！荃灣大鴻輝 10 樓見！
+        </div>
+      </div>
+
+      <div class="hero-cta-row">
+        <a href="#rsvp-section" class="btn-primary-jump">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          立即登記出席狀態
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="section-card" id="details-section">
+        <div class="section-heading">
+          <span class="section-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          </span>
+          <h2 class="section-title">聚會詳情與交通資訊</h2>
+        </div>
+
+        <div class="info-list">
+          <div class="info-row">
+            <div class="info-label">日期與時間</div>
+            <div class="info-value">2027 年 1 月 30 日（星期六）</div>
+            <div class="info-subnote">18:30 集合 ｜ 19:00 入座</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">餐廳名稱</div>
+            <div class="info-value">牛大爺清湯腩潮汕火鍋放題</div>
+            <div class="action-group">
+              <a
+                class="action-btn action-btn--openrice"
+                href="https://www.openrice.com/zh/hongkong/r-%E7%89%9B%E5%A4%A7%E7%88%BA%E6%B8%85%E6%B9%AF%E8%85%A9%E6%BD%AE%E6%B1%95%E7%81%AB%E9%8D%8B%E6%94%BE%E9%A1%8C-%E8%8D%83%E7%81%A3-%E6%BD%AE%E5%B7%9E%E8%8F%9C-%E7%81%AB%E9%8D%8B-r1106957"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                餐廳 OpenRice 專頁
+              </a>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">聚會地址</div>
+            <div class="info-value">荃灣眾安街 55 號大鴻輝（荃灣）中心 10 樓</div>
+            <div class="action-group">
+              <a
+                class="action-btn action-btn--maps"
+                href="https://www.google.com/maps/search/?api=1&query=%E8%8D%83%E7%81%A3%E7%9C%BE%E5%AE%89%E8%A1%9755%E8%99%9F%E5%A4%A7%E9%B4%BB%E8%BC%9D(%E8%8D%83%E7%81%A3)%E4%B8%AD%E5%BF%83"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                Google Maps 導航
+              </a>
+              <a
+                class="action-btn action-btn--openrice"
+                href="https://s.openrice.com/QrbK0000000Zl3f"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                商場資訊 OpenRice
+              </a>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">餐廳電話</div>
+            <div class="info-value">2322 6868</div>
+            <div class="action-group">
+              <a class="action-btn action-btn--tel" href="tel:23226868">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                一鍵致電 2322 6868
+              </a>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="fee-deadline-banner">
+              <div class="fee-line">人均消費約 HK$370 ｜ 確認人數截數日：2027 年 1 月 15 日</div>
+              <div class="deadline-line">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                方便提早向餐廳落實訂位人數，記得喺 1 月 15 日或之前登記呀！
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-card" id="rsvp-section">
+        <div class="section-heading">
+          <span class="section-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
+          </span>
+          <h2 class="section-title">出席登記（RSVP）</h2>
+        </div>
+        <p class="form-intro">填寫大家熟悉嘅名字或花名登記出席；如遇同名請加上姓氏或花名區分，如需更改已登記狀態請直接聯絡搞手。</p>
+
+        <form id="rsvp-form" novalidate>
+          <div class="form-field">
+            <label class="field-label" for="input-name">
+              <span>名字 / 花名 / ID <span aria-hidden="true" style="color: var(--accent-primary);">*</span></span>
+              <span class="field-hint" id="name-char-counter">0 / 15</span>
+            </label>
+            <input
+              type="text"
+              id="input-name"
+              class="text-input"
+              placeholder="例如：阿明、嘉欣、小明仔"
+              minlength="1"
+              maxlength="15"
+              required
+            />
+            <div class="field-error" id="error-name" role="alert">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              <span id="error-name-text">請輸入你的名字 / 花名 / ID（1 至 15 個字元）</span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="input-passcode">
+              <span>同學身份暗號驗證 <span aria-hidden="true" style="color: var(--accent-primary);">*</span></span>
+            </label>
+            <p class="passcode-prompt">請輸入我們小學班主任的姓氏以確認同學身份</p>
+            <input
+              type="text"
+              id="input-passcode"
+              class="text-input"
+              placeholder="輸入班主任姓氏或稱呼"
+              autocomplete="off"
+              required
+            />
+            <div class="field-error" id="error-passcode" role="alert">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+              <span>暗號不正確，請再試一次</span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="field-label" id="status-group-label">
+              <span>出席狀態 <span aria-hidden="true" style="color: var(--accent-primary);">*</span></span>
+            </span>
+            <div class="status-choice-grid" role="radiogroup" aria-labelledby="status-group-label">
+              <button
+                type="button"
+                id="btn-status-confirmed"
+                class="status-option-btn is-selected"
+                data-status="confirmed"
+                role="radio"
+                aria-checked="true"
+              >
+                <span class="status-option-title">確定出席</span>
+                <span class="status-option-sub">1 月 30 日準時見！</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-status-tentative"
+                class="status-option-btn"
+                data-status="tentative"
+                role="radio"
+                aria-checked="false"
+              >
+                <span class="status-option-title">待定（未肯定）</span>
+                <span class="status-option-sub">稍後再確認行程</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="btn-submit-rsvp">
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span id="btn-submit-text">確認提交登記</span>
+          </button>
+
+          <div class="form-feedback" id="form-feedback" role="status" aria-live="polite">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span id="form-feedback-text"></span>
+          </div>
+        </form>
+
+        <!-- 待定同學自助轉為確定出席功能 -->
+        <div class="tentative-upgrade-wrap">
+          <button
+            type="button"
+            class="btn-toggle-upgrade"
+            id="btn-toggle-upgrade-panel"
+            aria-expanded="false"
+            aria-controls="tentative-upgrade-panel"
+          >
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+            <span>已登記『待定』？按此轉為確定出席</span>
+          </button>
+
+          <div class="upgrade-panel" id="tentative-upgrade-panel">
+            <p class="upgrade-empty-msg" id="upgrade-empty-msg">暫無待定紀錄</p>
+
+            <form id="upgrade-form" novalidate style="display: none;">
+              <div class="form-field" style="margin-bottom: 14px;">
+                <label class="field-label" for="select-tentative-name">
+                  <span>選擇你的名字（目前為待定）</span>
+                </label>
+                <select id="select-tentative-name" class="select-input" required></select>
+              </div>
+
+              <div class="form-field" style="margin-bottom: 14px;">
+                <label class="field-label" for="input-upgrade-passcode">
+                  <span>輸入班主任姓氏暗號確認</span>
+                </label>
+                <input
+                  type="text"
+                  id="input-upgrade-passcode"
+                  class="text-input"
+                  placeholder="請輸入班主任姓氏（例如：鄺）"
+                  autocomplete="off"
+                  required
+                />
+                <div class="field-error" id="error-upgrade-passcode" role="alert">
+                  <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                  <span>暗號不正確，請再試一次</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-confirm-upgrade" id="btn-confirm-upgrade">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span id="btn-confirm-upgrade-text">確認轉為「確定出席」</span>
+              </button>
+            </form>
+
+            <div class="form-feedback" id="upgrade-feedback" role="status" aria-live="polite">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              <span id="upgrade-feedback-text"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-card" id="roster-section">
+        <div class="section-heading">
+          <span class="section-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </span>
+          <h2 class="section-title">已登記同學名單</h2>
+        </div>
+
+        <div class="admin-mode-banner" id="admin-mode-banner" role="status">
+          <span>搞手管理模式已啟用：點擊名牌內「⇄ 轉狀態」可互換出席/待定，點擊「✕ 刪除」可移除紀錄。</span>
+          <button type="button" class="admin-exit-btn" id="btn-exit-admin">退出管理</button>
+        </div>
+
+        <div class="board-columns">
+          <div class="roster-group roster-group--confirmed">
+            <div class="roster-group-header">
+              <h3 class="roster-group-title">
+                <span class="stat-dot" style="background: var(--status-confirmed);"></span>
+                確定出席
+              </h3>
+              <span class="roster-count-pill"><span id="count-confirmed-board">5</span> 人</span>
+            </div>
+            <ul class="name-chips" id="list-confirmed"></ul>
+          </div>
+
+          <div class="roster-group roster-group--tentative">
+            <div class="roster-group-header">
+              <h3 class="roster-group-title">
+                <span class="stat-dot" style="background: var(--status-tentative);"></span>
+                待定（未肯定）
+              </h3>
+              <span class="roster-count-pill"><span id="count-tentative-board">0</span> 人</span>
+            </div>
+            <ul class="name-chips" id="list-tentative"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <div><span id="footer-admin-trigger" class="footer-secret-trigger">6C班同學聚會</span> ・ 約定你荃灣見</div>
+      <div class="mode-footnote">目前為本機預覽模式（部署時填入 FIREBASE_CONFIG 後即可啟用全班即時雲端同步）</div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="admin-login-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-dialog">
+      <h3 class="modal-title" id="admin-modal-title">進入搞手管理員模式</h3>
+      <p class="modal-desc" style="margin-bottom: 12px;">請輸入管理員密碼以顯示名單「⇄ 轉狀態」與「✕ 刪除」功能：</p>
+      <form id="admin-login-form" novalidate>
+        <div class="form-field" style="margin-bottom: 14px;">
+          <input
+            type="password"
+            id="input-admin-password"
+            class="text-input"
+            placeholder="輸入管理員密碼"
+            autocomplete="off"
+            required
+          />
+          <div class="field-error" id="error-admin-password" role="alert">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+            <span>管理員密碼不正確，請再試一次</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn" id="btn-admin-cancel">取消</button>
+          <button type="submit" class="modal-btn modal-btn--confirm" id="btn-admin-confirm">確認解鎖</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const TARGET_EVENT_ISO = "2027-01-30T18:30:00+08:00";
+
+    // ===== Firebase 雲端同步設定（2026-12-26 注入）=====
+    // 此設定屬公開設計（會出現在網頁原始碼），唔係密碼。
+    // Firestore 規則：read/create/update 開放、delete 全面禁止；
+    // 搞手刪除一律用「軟刪除墓碑」（deletedNames）實現，唔會呼叫 delete。
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBvnHiUu-Wx0WoEQsBtAglIF7_OSb2BFlA",
+      authDomain: "class-6c-reunion.firebaseapp.com",
+      projectId: "class-6c-reunion",
+      storageBucket: "class-6c-reunion.firebasestorage.app",
+      messagingSenderId: "682462634862",
+      appId: "1:682462634862:web:4ec897183542d3c4fd977f"
+    };
+    const CLOUD_COLLECTION = "reunion";
+    const CLOUD_DOC = "roster";
+    let cloudDb = null;
+    let cloudReady = false;
+    let cloudPushTimer = null;
+    let lastCloudJson = "";
+    const LEGACY_STORAGE_KEYS = [
+      "primary_reunion_2027_rsvp_list_v1",
+      "class_6c_reunion_2027_rsvp_list_v2",
+      "class_6c_reunion_2027_rate_limit_v1"
+    ];
+    const LOCAL_STORAGE_KEY = "class_6c_reunion_2027_rsvp_list_v3";
+    const DELETED_STORAGE_KEY = "class_6c_reunion_2027_deleted_v1";
+    const RATE_LIMIT_STORAGE_KEY = "class_6c_reunion_2027_rate_limit_v2";
+    const COOLDOWN_MS = 60 * 1000;
+    const MAX_DEVICE_SUBMISSIONS = 2;
+
+    const INITIAL_SEED_ATTENDEES = [
+      { name: "俊哥", status: "confirmed", updatedAt: 1001, protectedSeed: true },
+      { name: "坤哥", status: "confirmed", updatedAt: 1002, protectedSeed: true },
+      { name: "銘哥", status: "confirmed", updatedAt: 1003, protectedSeed: true },
+      { name: "來仔", status: "confirmed", updatedAt: 1004, protectedSeed: true },
+      { name: "元仔", status: "confirmed", updatedAt: 1005, protectedSeed: true }
+    ];
+
+    const ADMIN_PASSWORD = "6cadmin";
+    let isAdminMode = false;
+    try {
+      LEGACY_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
+    } catch (e) {}
+
+    let attendees = [];
+    let deletedNames = [];
+    let selectedStatus = "confirmed";
+    let cooldownTimerId = null;
+
+    const adminModeBannerEl = document.getElementById("admin-mode-banner");
+    const footerAdminTrigger = document.getElementById("footer-admin-trigger");
+    const adminLoginModal = document.getElementById("admin-login-modal");
+    const adminLoginForm = document.getElementById("admin-login-form");
+    const inputAdminPassword = document.getElementById("input-admin-password");
+    const errorAdminPassword = document.getElementById("error-admin-password");
+    const btnAdminCancel = document.getElementById("btn-admin-cancel");
+    const btnExitAdmin = document.getElementById("btn-exit-admin");
+
+    let secretTapCount = 0;
+    let secretTapResetTimer = null;
+
+    function closeAdminModal() {
+      adminLoginModal.classList.remove("is-open");
+      inputAdminPassword.value = "";
+      inputAdminPassword.classList.remove("is-invalid");
+      errorAdminPassword.classList.remove("is-visible");
+    }
+
+    function setAdminMode(enabled) {
+      isAdminMode = enabled;
+      adminModeBannerEl.classList.toggle("is-active", enabled);
+      renderRoster();
+      if (enabled) {
+        document.getElementById("roster-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    footerAdminTrigger.addEventListener("click", () => {
+      secretTapCount += 1;
+      if (secretTapResetTimer) clearTimeout(secretTapResetTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        inputAdminPassword.value = "";
+        inputAdminPassword.classList.remove("is-invalid");
+        errorAdminPassword.classList.remove("is-visible");
+        adminLoginModal.classList.add("is-open");
+        setTimeout(() => inputAdminPassword.focus(), 50);
+        return;
+      }
+      secretTapResetTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 2500);
+    });
+
+    btnAdminCancel.addEventListener("click", closeAdminModal);
+    adminLoginModal.addEventListener("click", (e) => {
+      if (e.target === adminLoginModal) closeAdminModal();
+    });
+    inputAdminPassword.addEventListener("input", () => {
+      inputAdminPassword.classList.remove("is-invalid");
+      errorAdminPassword.classList.remove("is-visible");
+    });
+    adminLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if ((inputAdminPassword.value || "").trim() === ADMIN_PASSWORD) {
+        closeAdminModal();
+        setAdminMode(true);
+      } else {
+        inputAdminPassword.classList.add("is-invalid");
+        errorAdminPassword.classList.add("is-visible");
+        inputAdminPassword.focus();
+      }
+    });
+    btnExitAdmin.addEventListener("click", () => setAdminMode(false));
+
+    const targetTimestamp = new Date(TARGET_EVENT_ISO).getTime();
+    const cdDays = document.getElementById("cd-days");
+    const cdHours = document.getElementById("cd-hours");
+    const cdMins = document.getElementById("cd-mins");
+    const cdSecs = document.getElementById("cd-secs");
+    const cdGrid = document.getElementById("countdown-grid");
+    const cdStatusMsg = document.getElementById("countdown-status-msg");
+
+    function updateCountdown() {
+      const diff = targetTimestamp - Date.now();
+      if (diff <= 0) {
+        cdGrid.style.display = "none";
+        cdStatusMsg.style.display = "block";
+        return;
+      }
+      const totalSeconds = Math.floor(diff / 1000);
+      cdDays.textContent = String(Math.floor(totalSeconds / 86400));
+      cdHours.textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0");
+      cdMins.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+      cdSecs.textContent = String(totalSeconds % 60).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    const countConfirmedTop = document.getElementById("count-confirmed-top");
+    const countTentativeTop = document.getElementById("count-tentative-top");
+    const countConfirmedBoard = document.getElementById("count-confirmed-board");
+    const countTentativeBoard = document.getElementById("count-tentative-board");
+    const listConfirmedEl = document.getElementById("list-confirmed");
+    const listTentativeEl = document.getElementById("list-tentative");
+    const btnSubmitRsvp = document.getElementById("btn-submit-rsvp");
+    const btnSubmitText = document.getElementById("btn-submit-text");
+    const formFeedbackEl = document.getElementById("form-feedback");
+    const formFeedbackText = document.getElementById("form-feedback-text");
+
+    const btnToggleUpgradePanel = document.getElementById("btn-toggle-upgrade-panel");
+    const tentativeUpgradePanel = document.getElementById("tentative-upgrade-panel");
+    const upgradeEmptyMsg = document.getElementById("upgrade-empty-msg");
+    const upgradeForm = document.getElementById("upgrade-form");
+    const selectTentativeName = document.getElementById("select-tentative-name");
+    const inputUpgradePasscode = document.getElementById("input-upgrade-passcode");
+    const errorUpgradePasscode = document.getElementById("error-upgrade-passcode");
+    const upgradeFeedbackEl = document.getElementById("upgrade-feedback");
+    const upgradeFeedbackText = document.getElementById("upgrade-feedback-text");
+
+    function getRateLimitState() {
+      try {
+        const raw = localStorage.getItem(RATE_LIMIT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            count: Number(parsed.count) || 0,
+            lastSubmittedAt: Number(parsed.lastSubmittedAt) || 0
+          };
+        }
+      } catch (e) {}
+      return { count: 0, lastSubmittedAt: 0 };
+    }
+
+    function recordDeviceSubmission() {
+      const cur = getRateLimitState();
+      try {
+        localStorage.setItem(
+          RATE_LIMIT_STORAGE_KEY,
+          JSON.stringify({ count: cur.count + 1, lastSubmittedAt: Date.now() })
+        );
+      } catch (e) {}
+      syncSubmitButtonWithRateLimit();
+    }
+
+    function showFormMessage(type, msg) {
+      formFeedbackEl.classList.remove("is-success", "is-error");
+      formFeedbackText.textContent = msg;
+      formFeedbackEl.classList.add(type === "error" ? "is-error" : "is-success");
+    }
+
+    function hideFormMessage() {
+      formFeedbackEl.classList.remove("is-success", "is-error");
+    }
+
+    function syncSubmitButtonWithRateLimit() {
+      if (cooldownTimerId) {
+        clearInterval(cooldownTimerId);
+        cooldownTimerId = null;
+      }
+      const state = getRateLimitState();
+      if (state.count >= MAX_DEVICE_SUBMISSIONS) {
+        btnSubmitRsvp.disabled = false;
+        btnSubmitText.textContent = "確認提交登記";
+        return;
+      }
+      const rem = state.lastSubmittedAt + COOLDOWN_MS - Date.now();
+      if (rem > 0) {
+        const tick = () => {
+          const left = Math.ceil((state.lastSubmittedAt + COOLDOWN_MS - Date.now()) / 1000);
+          if (left <= 0) {
+            clearInterval(cooldownTimerId);
+            cooldownTimerId = null;
+            btnSubmitRsvp.disabled = false;
+            btnSubmitText.textContent = "確認提交登記";
+          } else {
+            btnSubmitRsvp.disabled = true;
+            btnSubmitText.textContent = `請稍候 ${left} 秒後再提交`;
+          }
+        };
+        tick();
+        cooldownTimerId = setInterval(tick, 1000);
+      } else {
+        btnSubmitRsvp.disabled = false;
+        btnSubmitText.textContent = "確認提交登記";
+      }
+    }
+
+    function syncTentativeDropdown(tentativeList) {
+      const prev = selectTentativeName.value;
+      selectTentativeName.innerHTML = "";
+      if (tentativeList.length === 0) {
+        upgradeEmptyMsg.style.display = "block";
+        upgradeForm.style.display = "none";
+      } else {
+        upgradeEmptyMsg.style.display = "none";
+        upgradeForm.style.display = "block";
+        tentativeList.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.name;
+          opt.textContent = p.name;
+          selectTentativeName.appendChild(opt);
+        });
+        if (tentativeList.some((p) => p.name === prev)) {
+          selectTentativeName.value = prev;
+        }
+      }
+    }
+
+    function createNameChip(person) {
+      const { name, status } = person;
+      const li = document.createElement("li");
+      li.className = "name-chip";
+      const avatar = document.createElement("span");
+      avatar.className = "chip-avatar";
+      avatar.textContent = Array.from(name)[0] || "友";
+      const textSpan = document.createElement("span");
+      textSpan.textContent = name;
+      li.appendChild(avatar);
+      li.appendChild(textSpan);
+
+      if (isAdminMode) {
+        li.classList.add("has-admin-controls");
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "chip-toggle-btn";
+        toggleBtn.textContent = "⇄ 轉狀態";
+        toggleBtn.addEventListener("click", () => {
+          person.status = status === "confirmed" ? "tentative" : "confirmed";
+          person.updatedAt = Date.now();
+          saveData();
+          renderRoster();
+        });
+        li.appendChild(toggleBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "chip-delete-btn";
+        delBtn.textContent = "✕ 刪除";
+        delBtn.setAttribute("aria-label", `刪除 ${name}`);
+        delBtn.addEventListener("click", () => {
+          deletedNames = deletedNames.filter((d) => d.name !== name);
+          deletedNames.push({ name, at: Date.now() });
+          attendees = attendees.filter((p) => p.name !== name);
+          saveData();
+          renderRoster();
+        });
+        li.appendChild(delBtn);
+      }
+      return li;
+    }
+
+    function renderRoster() {
+      const confirmed = attendees.filter((p) => p.status === "confirmed");
+      const tentative = attendees.filter((p) => p.status === "tentative");
+      countConfirmedTop.textContent = String(confirmed.length);
+      countTentativeTop.textContent = String(tentative.length);
+      countConfirmedBoard.textContent = String(confirmed.length);
+      countTentativeBoard.textContent = String(tentative.length);
+
+      syncTentativeDropdown(tentative);
+
+      listConfirmedEl.innerHTML = "";
+      if (confirmed.length === 0) {
+        listConfirmedEl.innerHTML = '<li class="empty-roster-note">暫時未有同學登記</li>';
+      } else {
+        confirmed.forEach((p) => listConfirmedEl.appendChild(createNameChip(p)));
+      }
+
+      listTentativeEl.innerHTML = "";
+      if (tentative.length === 0) {
+        listTentativeEl.innerHTML = '<li class="empty-roster-note">暫時未有待定名單</li>';
+      } else {
+        tentative.forEach((p) => listTentativeEl.appendChild(createNameChip(p)));
+      }
+    }
+
+    function sanitizeStoredList(list) {
+      return list.filter((item) => {
+        if (!item || typeof item.name !== "string" || item.deletedByAdmin) return false;
+        const t = item.name.trim();
+        if (!t || t.toLowerCase() === "test") return false;
+        return item.status === "confirmed" || item.status === "tentative";
+      });
+    }
+
+    function loadData() {
+      try {
+        const rawDel = localStorage.getItem(DELETED_STORAGE_KEY);
+        if (rawDel) {
+          const parsedDel = JSON.parse(rawDel);
+          if (Array.isArray(parsedDel)) {
+            deletedNames = parsedDel.filter(
+              (d) => d && typeof d.name === "string" && typeof d.at === "number"
+            );
+          }
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            attendees = sanitizeStoredList(parsed);
+            saveData();
+            renderRoster();
+            return;
+          }
+        }
+      } catch (e) {}
+      attendees = INITIAL_SEED_ATTENDEES.map((s) => ({ ...s }));
+      saveData();
+      renderRoster();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(attendees));
+        localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedNames));
+      } catch (e) {}
+      scheduleCloudPush();
+    }
+
+    // ===== 雲端同步層（Firestore 單一文件保存全份名單）=====
+    // 合併規則：以名字為鍵，updatedAt 較新者勝；搞手墓碑時間較新＝該名字維持刪除，
+    // 若有比墓碑更新嘅登記，墓碑自動失效（俾返被刪者重新登記嘅機會）。
+    function mergeRoster(localList, remoteList, localDeleted, remoteDeleted) {
+      const tomb = new Map();
+      (remoteDeleted || []).forEach((d) => {
+        if (d && typeof d.name === "string")
+          tomb.set(d.name, Math.max(tomb.get(d.name) || 0, Number(d.at) || 0));
+      });
+      (localDeleted || []).forEach((d) => {
+        if (d && typeof d.name === "string")
+          tomb.set(d.name, Math.max(tomb.get(d.name) || 0, Number(d.at) || 0));
+      });
+      const byName = new Map();
+      (remoteList || []).forEach((p) => {
+        if (p && typeof p.name === "string") byName.set(p.name, p);
+      });
+      (localList || []).forEach((p) => {
+        if (!p || typeof p.name !== "string") return;
+        const r = byName.get(p.name);
+        if (!r || (Number(p.updatedAt) || 0) >= (Number(r.updatedAt) || 0))
+          byName.set(p.name, p);
+      });
+      const merged = [];
+      byName.forEach((p, name) => {
+        const t = tomb.get(name);
+        if (t !== undefined && (Number(p.updatedAt) || 0) <= t) return;
+        if (t !== undefined) tomb.delete(name);
+        merged.push(p);
+      });
+      return {
+        attendees: merged,
+        deletedNames: Array.from(tomb, ([name, at]) => ({ name, at }))
+      };
+    }
+
+    function applyMergedLocally(merged) {
+      if (!merged) return;
+      attendees = sanitizeStoredList(merged.attendees || []);
+      deletedNames = merged.deletedNames || [];
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(attendees));
+        localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedNames));
+      } catch (e) {}
+      renderRoster();
+    }
+
+    function scheduleCloudPush() {
+      if (!cloudReady) return;
+      if (cloudPushTimer) clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(pushCloudNow, 300);
+    }
+
+    function pushCloudNow() {
+      if (!cloudReady || !cloudDb) return;
+      const ref = cloudDb.collection(CLOUD_COLLECTION).doc(CLOUD_DOC);
+      const localList = attendees.map((p) => ({ ...p }));
+      const localDeleted = deletedNames.map((d) => ({ ...d }));
+      cloudDb
+        .runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          const data = snap.exists ? snap.data() : {};
+          const merged = mergeRoster(
+            localList,
+            data.attendees || [],
+            localDeleted,
+            data.deletedNames || []
+          );
+          lastCloudJson = JSON.stringify(merged);
+          tx.set(ref, {
+            attendees: merged.attendees,
+            deletedNames: merged.deletedNames,
+            updatedAt: Date.now()
+          });
+          return merged;
+        })
+        .then((merged) => applyMergedLocally(merged))
+        .catch(() => {
+          // 雲端寫入失敗：保留本機資料，下一次操作會再試
+        });
+    }
+
+    function setCloudFootnote() {
+      const el = document.querySelector(".mode-footnote");
+      if (el) el.textContent = "雲端同步模式：全班即時共享同一份名單";
+    }
+
+    function initCloud() {
+      try {
+        if (!window.firebase || !FIREBASE_CONFIG.apiKey) return;
+        firebase.initializeApp(FIREBASE_CONFIG);
+        cloudDb = firebase.firestore();
+        const ref = cloudDb.collection(CLOUD_COLLECTION).doc(CLOUD_DOC);
+        ref.onSnapshot(
+          (snap) => {
+            cloudReady = true;
+            setCloudFootnote();
+            if (!snap.exists) {
+              pushCloudNow();
+              return;
+            }
+            const data = snap.data() || {};
+            const merged = mergeRoster(
+              attendees,
+              data.attendees || [],
+              deletedNames,
+              data.deletedNames || []
+            );
+            const j = JSON.stringify(merged);
+            if (j === lastCloudJson) return;
+            lastCloudJson = j;
+            applyMergedLocally(merged);
+          },
+          () => {
+            // 監聽失敗：維持本機模式運作
+          }
+        );
+      } catch (e) {
+        // SDK 載入失敗：維持本機模式運作
+      }
+    }
+
+    const btnStatusConfirmed = document.getElementById("btn-status-confirmed");
+    const btnStatusTentative = document.getElementById("btn-status-tentative");
+    function selectStatus(status) {
+      selectedStatus = status;
+      const isConf = status === "confirmed";
+      btnStatusConfirmed.classList.toggle("is-selected", isConf);
+      btnStatusConfirmed.setAttribute("aria-checked", String(isConf));
+      btnStatusTentative.classList.toggle("is-selected", !isConf);
+      btnStatusTentative.setAttribute("aria-checked", String(!isConf));
+    }
+    btnStatusConfirmed.addEventListener("click", () => selectStatus("confirmed"));
+    btnStatusTentative.addEventListener("click", () => selectStatus("tentative"));
+
+    const inputName = document.getElementById("input-name");
+    const nameCharCounter = document.getElementById("name-char-counter");
+    const inputPasscode = document.getElementById("input-passcode");
+    const errorNameEl = document.getElementById("error-name");
+    const errorNameText = document.getElementById("error-name-text");
+    const errorPasscodeEl = document.getElementById("error-passcode");
+
+    inputName.addEventListener("input", () => {
+      const len = Array.from(inputName.value.trim()).length;
+      nameCharCounter.textContent = `${len} / 15`;
+      inputName.classList.remove("is-invalid");
+      errorNameEl.classList.remove("is-visible");
+      hideFormMessage();
+    });
+
+    inputPasscode.addEventListener("input", () => {
+      inputPasscode.classList.remove("is-invalid");
+      errorPasscodeEl.classList.remove("is-visible");
+      hideFormMessage();
+    });
+
+    btnToggleUpgradePanel.addEventListener("click", () => {
+      const isOpen = tentativeUpgradePanel.classList.toggle("is-open");
+      btnToggleUpgradePanel.setAttribute("aria-expanded", String(isOpen));
+      upgradeFeedbackEl.classList.remove("is-success", "is-error");
+      errorUpgradePasscode.classList.remove("is-visible");
+      inputUpgradePasscode.classList.remove("is-invalid");
+    });
+
+    inputUpgradePasscode.addEventListener("input", () => {
+      inputUpgradePasscode.classList.remove("is-invalid");
+      errorUpgradePasscode.classList.remove("is-visible");
+      upgradeFeedbackEl.classList.remove("is-success", "is-error");
+    });
+
+    upgradeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      upgradeFeedbackEl.classList.remove("is-success", "is-error");
+      const targetName = selectTentativeName.value;
+      if (!targetName) return;
+      const pass = (inputUpgradePasscode.value || "").trim();
+      if (!pass.includes("鄺")) {
+        inputUpgradePasscode.classList.add("is-invalid");
+        errorUpgradePasscode.classList.add("is-visible");
+        return;
+      }
+      const target = attendees.find((p) => p.name === targetName && p.status === "tentative");
+      if (!target) return;
+      target.status = "confirmed";
+      target.updatedAt = Date.now();
+      saveData();
+      renderRoster();
+      inputUpgradePasscode.value = "";
+      upgradeFeedbackText.textContent = `太好啦！「${targetName}」已由待定轉為確定出席！`;
+      upgradeFeedbackEl.classList.add("is-success");
+    });
+
+    document.getElementById("rsvp-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      hideFormMessage();
+
+      const rateState = getRateLimitState();
+      if (rateState.count >= MAX_DEVICE_SUBMISSIONS) {
+        showFormMessage("error", "本裝置已達登記上限，如需更改請直接聯絡搞手");
+        return;
+      }
+
+      const rem = rateState.lastSubmittedAt + COOLDOWN_MS - Date.now();
+      if (rem > 0) {
+        showFormMessage("error", `每次提交後需冷卻 60 秒，請於 ${Math.ceil(rem / 1000)} 秒後再試。`);
+        syncSubmitButtonWithRateLimit();
+        return;
+      }
+
+      const name = inputName.value.trim();
+      const len = Array.from(name).length;
+      const pass = (inputPasscode.value || "").trim();
+      let err = false;
+
+      if (len < 1 || len > 15) {
+        errorNameText.textContent = "請輸入你的名字 / 花名 / ID（1 至 15 個字元）";
+        inputName.classList.add("is-invalid");
+        errorNameEl.classList.add("is-visible");
+        err = true;
+      } else if (attendees.some((p) => p.name === name)) {
+        errorNameText.textContent = "此名字已被登記，如屬同名請加上姓氏或花名區分（例如：陳大文）";
+        inputName.classList.add("is-invalid");
+        errorNameEl.classList.add("is-visible");
+        err = true;
+      }
+
+      if (!pass.includes("鄺")) {
+        inputPasscode.classList.add("is-invalid");
+        errorPasscodeEl.classList.add("is-visible");
+        err = true;
+      }
+      if (err) return;
+
+      attendees.push({ name, status: selectedStatus, updatedAt: Date.now() });
+      saveData();
+      renderRoster();
+      recordDeviceSubmission();
+
+      const statusText = selectedStatus === "confirmed" ? "確定出席" : "待定（未肯定）";
+      showFormMessage("success", `多謝「${name}」！已成功登記為：${statusText}！`);
+      inputName.value = "";
+      inputPasscode.value = "";
+      nameCharCounter.textContent = "0 / 15";
+    });
+
+    syncSubmitButtonWithRateLimit();
+    loadData();
+    initCloud();
+  </script>
+</body>
+</html>
