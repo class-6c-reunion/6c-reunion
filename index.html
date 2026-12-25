@@ -510,12 +510,6 @@
       min-height: 40px;
     }
 
-    .action-btn--openrice {
-      background: hsl(39, 85%, 95%);
-      border-color: hsl(37, 65%, 76%);
-      color: hsl(28, 82%, 31%);
-    }
-
     .action-btn--maps {
       background: hsl(210, 60%, 96%);
       border-color: hsl(210, 42%, 80%);
@@ -1224,17 +1218,6 @@
           <div class="info-row">
             <div class="info-label">餐廳名稱</div>
             <div class="info-value">牛大爺清湯腩潮汕火鍋放題</div>
-            <div class="action-group">
-              <a
-                class="action-btn action-btn--openrice"
-                href="https://www.openrice.com/zh/hongkong/r-%E7%89%9B%E5%A4%A7%E7%88%BA%E6%B8%85%E6%B9%AF%E8%85%A9%E6%BD%AE%E6%B1%95%E7%81%AB%E9%8D%8B%E6%94%BE%E9%A1%8C-%E8%8D%83%E7%81%A3-%E6%BD%AE%E5%B7%9E%E8%8F%9C-%E7%81%AB%E9%8D%8B-r1106957"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                餐廳 OpenRice 專頁
-              </a>
-            </div>
           </div>
 
           <div class="info-row">
@@ -1249,15 +1232,6 @@
               >
                 <svg class="icon" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
                 Google Maps 導航
-              </a>
-              <a
-                class="action-btn action-btn--openrice"
-                href="https://s.openrice.com/QrbK0000000Zl3f"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                商場資訊 OpenRice
               </a>
             </div>
           </div>
@@ -1292,7 +1266,7 @@
           </span>
           <h2 class="section-title">出席登記（RSVP）</h2>
         </div>
-        <p class="form-intro">填寫大家熟悉嘅名字或花名登記出席；如遇同名請加上姓氏或花名區分，如需更改已登記狀態請直接聯絡搞手。</p>
+        <p class="form-intro">填寫大家熟悉嘅名字或花名登記出席；如遇同名請加上姓氏或花名區分；已登記嘅同學用同一名字再次提交，即可更新出席狀態。</p>
 
         <form id="rsvp-form" novalidate>
           <div class="form-field">
@@ -2095,11 +2069,6 @@
         inputName.classList.add("is-invalid");
         errorNameEl.classList.add("is-visible");
         err = true;
-      } else if (attendees.some((p) => p.name === name)) {
-        errorNameText.textContent = "此名字已被登記，如屬同名請加上姓氏或花名區分（例如：陳大文）";
-        inputName.classList.add("is-invalid");
-        errorNameEl.classList.add("is-visible");
-        err = true;
       }
 
       if (!pass.includes("鄺")) {
@@ -2108,6 +2077,32 @@
         err = true;
       }
       if (err) return;
+
+      const existing = attendees.find((p) => p.name === name);
+      if (existing) {
+        if (existing.protectedSeed) {
+          showFormMessage("error", "此名字為搞手預留名單，如需更改狀態請直接聯絡搞手");
+          return;
+        }
+        const ok = window.confirm(
+          `名單中已有『${name}』！若你是同一位同學並希望更新出席狀態，請按『確定』；若你是同名同姓的另一位同學，請按『取消』並加上姓氏或花名（例如：陳俊）再登記。`
+        );
+        if (!ok) {
+          inputName.focus();
+          return;
+        }
+        existing.status = selectedStatus;
+        existing.updatedAt = Date.now();
+        saveData();
+        renderRoster();
+        recordDeviceSubmission();
+        const updText = selectedStatus === "confirmed" ? "確定出席" : "待定（未肯定）";
+        showFormMessage("success", `已為「${name}」更新出席狀態為：${updText}！`);
+        inputName.value = "";
+        inputPasscode.value = "";
+        nameCharCounter.textContent = "0 / 15";
+        return;
+      }
 
       attendees.push({ name, status: selectedStatus, updatedAt: Date.now() });
       saveData();
