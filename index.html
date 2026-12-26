@@ -440,6 +440,26 @@
       line-height: 1.4;
     }
 
+    .hero-place-link {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--accent-primary);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    .hero-place-link:hover,
+    .hero-place-link:focus-visible {
+      color: var(--accent-primary);
+    }
+
+    .hero-place-link .icon {
+      width: 0.95em;
+      height: 0.95em;
+      vertical-align: -0.12em;
+      margin-left: 2px;
+    }
+
     .countdown-box {
       background: linear-gradient(135deg, hsl(22, 28%, 17%) 0%, hsl(19, 32%, 23%) 100%);
       color: hsl(38, 60%, 97%);
@@ -1274,7 +1294,7 @@
           </span>
           <div>
             <span class="hero-highlight-label">聚會餐廳與地點</span>
-            <span class="hero-highlight-val">牛大爺清湯腩潮汕火鍋放題（荃灣眾安街 55 號大鴻輝（荃灣）中心 10 樓）</span>
+            <span class="hero-highlight-val"><a class="hero-place-link" href="https://www.google.com/maps/search/?api=1&query=%E8%8D%83%E7%81%A3%E7%9C%BE%E5%AE%89%E8%A1%9755%E8%99%9F%E5%A4%A7%E9%B4%BB%E8%BC%9D(%E8%8D%83%E7%81%A3)%E4%B8%AD%E5%BF%83" target="_blank" rel="noopener noreferrer">牛大爺清湯腩潮汕火鍋放題（荃灣眾安街 55 號大鴻輝（荃灣）中心 10 樓）<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg></a></span>
           </div>
         </div>
 
@@ -1326,65 +1346,6 @@
     </header>
 
     <main>
-      <section class="section-card" id="details-section">
-        <div class="section-heading">
-          <span class="section-icon" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-          </span>
-          <h2 class="section-title">聚會詳情與交通資訊</h2>
-        </div>
-
-        <div class="info-list">
-          <div class="info-row">
-            <div class="info-label">日期與時間</div>
-            <div class="info-value">2027 年 1 月 30 日（星期六）</div>
-            <div class="info-subnote">18:30 集合 ｜ 19:00 入座</div>
-          </div>
-
-          <div class="info-row">
-            <div class="info-label">餐廳名稱</div>
-            <div class="info-value">牛大爺清湯腩潮汕火鍋放題</div>
-          </div>
-
-          <div class="info-row">
-            <div class="info-label">聚會地址</div>
-            <div class="info-value">荃灣眾安街 55 號大鴻輝（荃灣）中心 10 樓</div>
-            <div class="action-group">
-              <a
-                class="action-btn action-btn--maps"
-                href="https://www.google.com/maps/search/?api=1&query=%E8%8D%83%E7%81%A3%E7%9C%BE%E5%AE%89%E8%A1%9755%E8%99%9F%E5%A4%A7%E9%B4%BB%E8%BC%9D(%E8%8D%83%E7%81%A3)%E4%B8%AD%E5%BF%83"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg class="icon" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-                Google Maps 導航
-              </a>
-            </div>
-          </div>
-
-          <div class="info-row">
-            <div class="info-label">餐廳電話</div>
-            <div class="info-value">2322 6868</div>
-            <div class="action-group">
-              <a class="action-btn action-btn--tel" href="tel:23226868">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                一鍵致電 2322 6868
-              </a>
-            </div>
-          </div>
-
-          <div class="info-row">
-            <div class="fee-deadline-banner">
-              <div class="fee-line">人均消費約 HK$370 ｜ 確認人數截數日：2027 年 1 月 15 日</div>
-              <div class="deadline-line">
-                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                方便提早向餐廳落實訂位人數，記得喺 1 月 15 日或之前登記呀！
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section class="section-card" id="rsvp-section">
         <div class="section-heading">
           <span class="section-icon" aria-hidden="true">
